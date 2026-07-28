@@ -1,17 +1,14 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-
-const AppContext = createContext(null)
-
-function getInitialAuthState() {
-  if (typeof window === 'undefined') {
-    return false
-  }
-
-  return window.localStorage.getItem('support-ai-auth') === 'true'
-}
+import { useEffect, useMemo, useState } from 'react'
+import { AppContext } from './AppContextValue.jsx'
 
 export function AppProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(getInitialAuthState)
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    if (typeof window === 'undefined') {
+      return false
+    }
+
+    return window.localStorage.getItem('support-ai-auth') === 'true'
+  })
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   useEffect(() => {
@@ -33,14 +30,4 @@ export function AppProvider({ children }) {
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
-}
-
-export function useAppContext() {
-  const context = useContext(AppContext)
-
-  if (!context) {
-    throw new Error('useAppContext must be used inside AppProvider')
-  }
-
-  return context
 }
